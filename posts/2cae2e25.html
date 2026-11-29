@@ -1,0 +1,397 @@
+<!DOCTYPE html><html lang="zh-CN" data-theme="light"><head><div id="myscoll"></div><meta charset="UTF-8"><meta http-equiv="X-UA-Compatible" content="IE=edge"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>对话框之后：Personal Agent 如何终结「人找软件」的时代 | Yangjiayu</title><meta name="keywords" content="Agent,上下文工程,系统设计,Personal Agent"><meta name="author" content="Yangjiayu"><meta name="copyright" content="Yangjiayu"><meta name="format-detection" content="telephone=no"><meta name="theme-color" content="ffffff"><meta name="description" content="从早上订票、约咖啡、催报表三个 App 说起，把人找软件的成本摊开，再按 Muse 和 DeepSeek Super-agent 的公开材料拆 Always-on 执行环境、前后台解耦、Human-on-the-loop 和 CodeAct 四件事，最后落到为什么市面上还没有统治级产品，以及 三根铁柱里先立哪一根。">
+<meta property="og:type" content="article">
+<meta property="og:title" content="对话框之后：Personal Agent 如何终结「人找软件」的时代">
+<meta property="og:url" content="https://blog.20040829.xyz/posts/2cae2e25.html">
+<meta property="og:site_name" content="Yangjiayu">
+<meta property="og:description" content="从早上订票、约咖啡、催报表三个 App 说起，把人找软件的成本摊开，再按 Muse 和 DeepSeek Super-agent 的公开材料拆 Always-on 执行环境、前后台解耦、Human-on-the-loop 和 CodeAct 四件事，最后落到为什么市面上还没有统治级产品，以及 三根铁柱里先立哪一根。">
+<meta property="og:locale" content="zh_CN">
+<meta property="og:image" content="https://blog.20040829.xyz/assets/post-covers/bakery-morning.b53a41109892.webp">
+<meta property="article:published_time" content="2026-11-28T14:05:00.000Z">
+<meta property="article:modified_time" content="2026-11-28T14:05:00.000Z">
+<meta property="article:author" content="Yangjiayu">
+<meta property="article:tag" content="Agent">
+<meta property="article:tag" content="上下文工程">
+<meta property="article:tag" content="系统设计">
+<meta property="article:tag" content="Personal Agent">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:image" content="https://blog.20040829.xyz/assets/post-covers/bakery-morning.b53a41109892.webp"><link rel="shortcut icon" href="/assets/rikka-favicon.c6ea1cc64db9.png"><link rel="canonical" href="https://blog.20040829.xyz/posts/2cae2e25"><script>(win=>{
+    win.saveToLocal = {
+      set: function setWithExpiry(key, value, ttl) {
+        if (ttl === 0) return
+        const now = new Date()
+        const expiryDay = ttl * 86400000
+        const item = {
+          value: value,
+          expiry: now.getTime() + expiryDay,
+        }
+        localStorage.setItem(key, JSON.stringify(item))
+      },
+
+      get: function getWithExpiry(key) {
+        const itemStr = localStorage.getItem(key)
+
+        if (!itemStr) {
+          return undefined
+        }
+        const item = JSON.parse(itemStr)
+        const now = new Date()
+
+        if (now.getTime() > item.expiry) {
+          localStorage.removeItem(key)
+          return undefined
+        }
+        return item.value
+      }
+    }
+  
+    win.getScript = url => new Promise((resolve, reject) => {
+      const script = document.createElement('script')
+      script.src = url
+      script.async = true
+      script.onerror = reject
+      script.onload = script.onreadystatechange = function() {
+        const loadState = this.readyState
+        if (loadState && loadState !== 'loaded' && loadState !== 'complete') return
+        script.onload = script.onreadystatechange = null
+        resolve()
+      }
+      document.head.appendChild(script)
+    })
+  
+      win.activateDarkMode = function () {
+        document.documentElement.setAttribute('data-theme', 'dark')
+        if (document.querySelector('meta[name="theme-color"]') !== null) {
+          document.querySelector('meta[name="theme-color"]').setAttribute('content', '#0d0d0d')
+        }
+      }
+      win.activateLightMode = function () {
+        document.documentElement.setAttribute('data-theme', 'light')
+        if (document.querySelector('meta[name="theme-color"]') !== null) {
+          document.querySelector('meta[name="theme-color"]').setAttribute('content', 'ffffff')
+        }
+      }
+      const t = saveToLocal.get('theme')
+    
+          const now = new Date()
+          const hour = now.getHours()
+          const isNight = hour <= 6 || hour >= 18
+          if (t === undefined) isNight ? activateDarkMode() : activateLightMode()
+          else if (t === 'light') activateLightMode()
+          else activateDarkMode()
+        
+      const asideStatus = saveToLocal.get('aside-status')
+      if (asideStatus !== undefined) {
+        if (asideStatus === 'hide') {
+          document.documentElement.classList.add('hide-aside')
+        } else {
+          document.documentElement.classList.remove('hide-aside')
+        }
+      }
+    
+    const detectApple = () => {
+      if(/iPad|iPhone|iPod|Macintosh/.test(navigator.userAgent)){
+        document.documentElement.classList.add('apple')
+      }
+    }
+    detectApple()
+    })(window)</script><script>(() => {
+  // Respect a saved custom background; do not preload an unused default.
+  try { if (localStorage.getItem('blogbg-rikka-v1')) return } catch (_) {}
+  const images = {"desktop":"/assets/rikka-scenes/seaside.webp","mobile":"/assets/rikka-scenes/seaside-small.webp","desktopDark":"/assets/rikka-scenes/moonlight.webp","mobileDark":"/assets/rikka-scenes/moonlight-small.webp"};
+  const preload = document.createElement('link');
+  preload.rel = 'preload';
+  preload.as = 'image';
+  preload.type = 'image/webp';
+  const mobile = matchMedia('(max-width: 800px)').matches;
+  const dark = document.documentElement.dataset.theme === 'dark';
+  preload.href = mobile ? (dark ? images.mobileDark : images.mobile) : (dark ? images.desktopDark : images.desktop);
+  preload.fetchPriority = 'high';
+  document.head.appendChild(preload);
+})();</script><link rel="preconnect" href="//cdn.jsdelivr.net"/><link rel="preconnect" href="//busuanzi.ibruce.info"/><link rel="stylesheet" href="/css/index.css"><link rel="stylesheet" href="/vendor/fontawesome/css/all.min.8d321d88cb97.css" media="print" onload="this.media='all'"><link rel="stylesheet" href="/vendor/snackbar-0.1.16.min.a9fb1d56a55e.css" media="print" onload="this.media='all'"><link rel="stylesheet" href="/vendor/fancybox-4.0.31.ee03159a1ee2.css" media="print" onload="this.media='all'"><script>const GLOBAL_CONFIG = { 
+  root: '/',
+  algolia: undefined,
+  localSearch: {"path":"/search-index.json","preload":false,"languages":{"hits_empty":"找不到您查询的内容：${query}"}},
+  translate: undefined,
+  noticeOutdate: {"limitDay":365,"position":"top","messagePrev":"It has been","messageNext":"days since the last update, the content of the article may be outdated."},
+  highlight: {"plugin":"highlighjs","highlightCopy":true,"highlightLang":true,"highlightHeightLimit":230},
+  copy: {
+    success: '复制成功',
+    error: '复制错误',
+    noSupport: '浏览器不支持'
+  },
+  relativeDate: {
+    homepage: true,
+    post: true
+  },
+  runtime: '',
+  date_suffix: {
+    just: '刚刚',
+    min: '分钟前',
+    hour: '小时前',
+    day: '天前',
+    month: '个月前'
+  },
+  copyright: undefined,
+  lightbox: 'fancybox',
+  Snackbar: {"chs_to_cht":"你已切换为繁体","cht_to_chs":"你已切换为简体","day_to_night":"你已切换为深色模式","night_to_day":"你已切换为浅色模式","bgLight":"var(--theme-color)","bgDark":"#191919","position":"top-right"},
+  source: {
+    justifiedGallery: {
+      js: 'https://cdnjs.cloudflare.com/ajax/libs/flickr-justified-gallery/2.1.2/fjGallery.min.js',
+      css: 'https://cdnjs.cloudflare.com/ajax/libs/flickr-justified-gallery/2.1.2/fjGallery.min.css'
+    }
+  },
+  isPhotoFigcaption: false,
+  islazyload: false,
+  isAnchor: false
+}</script><script id="config-diff">var GLOBAL_CONFIG_SITE = {
+  title: '对话框之后：Personal Agent 如何终结「人找软件」的时代',
+  tabTitle: "对话框之后：Personal Agent 如何终结「人找软件」的时代 | Yangjiayu",
+  isPost: true,
+  isHome: false,
+  isHighlightShrink: false,
+  isToc: true,
+  postUpdate: '2026-11-28 22:05:00'
+}</script><noscript><style type="text/css">
+  #nav {
+    opacity: 1
+  }
+  .justified-gallery img {
+    opacity: 1
+  }
+
+  #recent-posts time,
+  #post-meta time {
+    display: inline !important
+  }
+</style></noscript><link rel="stylesheet" href="/css/rikka.css"><link rel="stylesheet" href="/css/rikka-home.css"><link rel="stylesheet" href="/css/rikka-theme.css"><link rel="stylesheet" href="/css/rikka-footer.css"><link rel="stylesheet" href="/css/rikka-pet.css"><link rel="stylesheet" href="/css/rikka-gallery.css"><link rel="stylesheet" href="/css/rikka-portrait.css"><style id="themeColor"></style><style id="rightSide"></style><style id="transPercent"></style><style id="blurNum"></style><style id="settingStyle"></style><span id="fps"></span><style id="defineBg"></style><style id="menu_shadow"></style><svg aria-hidden="true" style="position:absolute; overflow:hidden; width:0; height:0"><symbol id="icon-sun" viewBox="0 0 1024 1024"><path d="M960 512l-128 128v192h-192l-128 128-128-128H192v-192l-128-128 128-128V192h192l128-128 128 128h192v192z" fill="#FFD878" p-id="8420"></path><path d="M736 512a224 224 0 1 0-448 0 224 224 0 1 0 448 0z" fill="#FFE4A9" p-id="8421"></path><path d="M512 109.248L626.752 224H800v173.248L914.752 512 800 626.752V800h-173.248L512 914.752 397.248 800H224v-173.248L109.248 512 224 397.248V224h173.248L512 109.248M512 64l-128 128H192v192l-128 128 128 128v192h192l128 128 128-128h192v-192l128-128-128-128V192h-192l-128-128z" fill="#4D5152" p-id="8422"></path><path d="M512 320c105.888 0 192 86.112 192 192s-86.112 192-192 192-192-86.112-192-192 86.112-192 192-192m0-32a224 224 0 1 0 0 448 224 224 0 0 0 0-448z" fill="#4D5152" p-id="8423"></path></symbol><symbol id="icon-moon" viewBox="0 0 1024 1024"><path d="M611.370667 167.082667a445.013333 445.013333 0 0 1-38.4 161.834666 477.824 477.824 0 0 1-244.736 244.394667 445.141333 445.141333 0 0 1-161.109334 38.058667 85.077333 85.077333 0 0 0-65.066666 135.722666A462.08 462.08 0 1 0 747.093333 102.058667a85.077333 85.077333 0 0 0-135.722666 65.024z" fill="#FFB531" p-id="11345"></path><path d="M329.728 274.133333l35.157333-35.157333a21.333333 21.333333 0 1 0-30.165333-30.165333l-35.157333 35.157333-35.114667-35.157333a21.333333 21.333333 0 0 0-30.165333 30.165333l35.114666 35.157333-35.114666 35.157334a21.333333 21.333333 0 1 0 30.165333 30.165333l35.114667-35.157333 35.157333 35.157333a21.333333 21.333333 0 1 0 30.165333-30.165333z" fill="#030835" p-id="11346"></path></symbol></svg><!-- hexo injector head_end start --><link rel="stylesheet" href="/vendor/font-awesome-animation.min.10fa38d6f20b.css" media="defer" onload="this.media='all'"><link rel="stylesheet" href="/vendor/tag-plugins.374bae878d6c.css" media="defer" onload="this.media='all'"><script src="/vendor/carousel-touch.92a0dea503b2.js"></script><!-- hexo injector head_end end --><meta name="generator" content="Hexo 6.3.0"><link rel="alternate" href="/atom.xml" title="Yangjiayu" type="application/atom+xml">
+<link rel="stylesheet" href="/vendor/swiper.min.8087679cf0f7.css"><link rel="stylesheet" href="/vendor/swiperstyle.6cc71f5d9e4a.css"><script defer src="/vendor/swiper.min.f2ce7eb089bb.js"></script><script defer src="/js/home-slider.js"></script></head><body><link rel="stylesheet" href="/css/global-music.css"><aside id="global-music" aria-label="全站音乐播放器" data-playing="false"><section class="gm-panel" id="gm-panel" hidden aria-labelledby="gm-heading"><header class="gm-header"><button class="gm-move" type="button" aria-label="移动播放器，方向键调整位置" aria-describedby="gm-move-hint" title="拖动调整位置"><svg class="gm-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 3v18M3 12h18m-12-6 3-3 3 3m-6 12 3 3 3-3M6 9l-3 3 3 3m12-6 3 3-3 3"></path></svg></button><div class="gm-heading-copy"><span id="gm-heading">随身听</span><span class="gm-subheading">给阅读配一首歌</span></div><button class="gm-close" type="button" aria-label="收起音乐播放器" title="收起，音乐继续播放"><svg class="gm-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m6 9 6 6 6-6"></path></svg></button></header><div id="gm-aplayer"></div><div class="gm-controls"><div class="gm-progress"><input class="gm-seek" type="range" min="0" max="100" value="0" step="0.1" aria-label="歌曲播放进度" disabled><span class="gm-time">0:00 / 0:00</span></div><div class="gm-transport"><button class="gm-prev" type="button" aria-label="上一首" disabled><svg class="gm-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M6 5v14m12-14L8 12l10 7Z"></path></svg></button><button class="gm-play" type="button" aria-label="播放音乐" disabled><span class="gm-play-icon"><svg class="gm-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m9 5 11 7-11 7Z" fill="currentColor" stroke="none"></path></svg></span><span class="gm-pause-icon"><svg class="gm-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M8 5v14M16 5v14" stroke-width="4"></path></svg></span></button><button class="gm-next" type="button" aria-label="下一首" disabled><svg class="gm-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M18 5v14M6 5l10 7-10 7Z"></path></svg></button></div><div class="gm-settings"><button class="gm-loop" type="button" aria-label="切换循环方式" disabled>列表循环</button><label class="gm-volume-label"><span>音量</span><input class="gm-volume" type="range" min="0" max="100" value="45" aria-label="音乐音量" disabled></label></div><button class="gm-list-toggle" type="button" aria-controls="gm-playlist" aria-expanded="false" disabled><span class="gm-list-label">歌单</span><svg class="gm-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m6 9 6 6 6-6"></path></svg></button></div><p class="gm-status" role="status">正在加载在线歌单…</p><button class="gm-retry" type="button" hidden>重新加载歌单</button><a class="gm-source" href="https://music.163.com/#/playlist?id=7361890587" target="_blank" rel="noopener noreferrer">在网易云打开歌单 ↗</a></section><button class="gm-expand" type="button" aria-label="打开随身听" aria-controls="gm-panel" aria-expanded="false" aria-describedby="gm-move-hint" title="随身听 · 点击展开，拖动移位"><svg class="gm-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M9 18V5l11-2v13M9 9l11-2"></path><ellipse cx="6" cy="18" rx="3" ry="2.5"></ellipse><ellipse cx="17" cy="16" rx="3" ry="2.5"></ellipse></svg><span class="gm-indicator" aria-hidden="true"></span></button><span class="gm-sr-only" id="gm-move-hint">拖动可移动位置，也可以聚焦后按方向键移动，按 Home 恢复默认位置。收起后音乐继续播放。</span><noscript>请启用 JavaScript 以播放音乐。</noscript></aside><script id="global-music-config" type="application/json">{"enabled":true,"volume":0.45,"playlist":{"name":"日系动漫配乐 · 轻音乐","server":"netease","id":"7361890587","api":"https://api.injahow.cn/meting/","url":"https://music.163.com/#/playlist?id=7361890587"}}</script><script defer src="/js/global-music.js"></script><div id="web_bg"></div><div id="sidebar"><div id="menu-mask"></div><div id="sidebar-menus"><div class="avatar-img is-center"><img decoding="async" src="/assets/rikka-avatar.273dc7d2b0f5.webp" onerror="onerror=null;src='/assets/r1.jpg'" alt="avatar"/></div><div class="sidebar-site-data site-data is-center"><a href="/archives/"><div class="headline">文章</div><div class="length-num">180</div></a><a href="/tags/"><div class="headline">标签</div><div class="length-num">85</div></a><a href="/categories/"><div class="headline">分类</div><div class="length-num">36</div></a></div><hr/><div class="menus_items"><div class="menus_item"><a class="site-page faa-parent animated-hover" href="/"><svg class="menu_icon faa-tada" aria-hidden="true" style="width:1.30em;height:1.30em;vertical-align:-0.15em;fill:currentColor;overflow:hidden;"><use xlink:href="#icon-home"></use></svg><span class="menu_word" style="font-size:17px"> 首页</span></a></div><div class="menus_item"><a class="site-page group faa-parent animated-hover hide" href="javascript:void(0);"><svg class="menu_icon faa-tada" aria-hidden="true" style="width:1.30em;height:1.30em;vertical-align:-0.15em;fill:currentColor;overflow:hidden;"><use xlink:href="#icon--article"></use></svg><span class="menu_word" style="font-size:17px"> 文章</span><i class="fas fa-chevron-down"></i></a><ul class="menus_item_child"><li><a class="site-page child faa-parent animated-hover" href="/archives/"><svg class="menu_icon faa-tada" aria-hidden="true" style="width:1.30em;height:1.30em;vertical-align:-0.15em;fill:currentColor;overflow:hidden;"><use xlink:href="#icon-guidang1">                   </use></svg><span class="menu_word" style="font-size:17px"> 归档</span></a></li><li><a class="site-page child faa-parent animated-hover" href="/tags/"><svg class="menu_icon faa-tada" aria-hidden="true" style="width:1.30em;height:1.30em;vertical-align:-0.15em;fill:currentColor;overflow:hidden;"><use xlink:href="#icon-sekuaibiaoqian">                   </use></svg><span class="menu_word" style="font-size:17px"> 标签</span></a></li><li><a class="site-page child faa-parent animated-hover" href="/categories/"><svg class="menu_icon faa-tada" aria-hidden="true" style="width:1.30em;height:1.30em;vertical-align:-0.15em;fill:currentColor;overflow:hidden;"><use xlink:href="#icon-fenlei">                   </use></svg><span class="menu_word" style="font-size:17px"> 分类</span></a></li></ul></div><div class="menus_item"><a class="site-page group faa-parent animated-hover hide" href="javascript:void(0);"><svg class="menu_icon faa-tada" aria-hidden="true" style="width:1.30em;height:1.30em;vertical-align:-0.15em;fill:currentColor;overflow:hidden;"><use xlink:href="#icon-pinweishenghuo"></use></svg><span class="menu_word" style="font-size:17px"> 休闲</span><i class="fas fa-chevron-down"></i></a><ul class="menus_item_child"><li><a class="site-page child faa-parent animated-hover" href="/life/music/"><svg class="menu_icon faa-tada" aria-hidden="true" style="width:1.30em;height:1.30em;vertical-align:-0.15em;fill:currentColor;overflow:hidden;"><use xlink:href="#icon-yinle">                   </use></svg><span class="menu_word" style="font-size:17px"> 八音盒</span></a></li><li><a class="site-page child faa-parent animated-hover" href="/life/movies/"><svg class="menu_icon faa-tada" aria-hidden="true" style="width:1.30em;height:1.30em;vertical-align:-0.15em;fill:currentColor;overflow:hidden;"><use xlink:href="#icon-dianying1">                   </use></svg><span class="menu_word" style="font-size:17px"> 影院</span></a></li><li><a class="site-page child faa-parent animated-hover" href="/life/games/"><i class="fa-fw fas fa-dumbbell faa-tada"></i><span class="menu_word" style="font-size:17px"> 健身</span></a></li><li><a class="site-page child faa-parent animated-hover" href="/life/books/"><i class="fa-fw fas fa-book-open faa-tada"></i><span class="menu_word" style="font-size:17px"> 书籍</span></a></li></ul></div><div class="menus_item"><a class="site-page group faa-parent animated-hover hide" href="javascript:void(0);"><svg class="menu_icon faa-tada" aria-hidden="true" style="width:1.30em;height:1.30em;vertical-align:-0.15em;fill:currentColor;overflow:hidden;"><use xlink:href="#icon-shejiaoxinxi"></use></svg><span class="menu_word" style="font-size:17px"> 社交</span><i class="fas fa-chevron-down"></i></a><ul class="menus_item_child"><li><a class="site-page child faa-parent animated-hover" href="/social/fcircle/"><i class="fa-fw fas fa-pen-nib faa-tada"></i><span class="menu_word" style="font-size:17px"> 未定稿</span></a></li><li><a class="site-page child faa-parent animated-hover" href="/comments/"><svg class="menu_icon faa-tada" aria-hidden="true" style="width:1.30em;height:1.30em;vertical-align:-0.15em;fill:currentColor;overflow:hidden;"><use xlink:href="#icon-liuyan">                   </use></svg><span class="menu_word" style="font-size:17px"> 留言板</span></a></li></ul></div><div class="menus_item"><a class="site-page group faa-parent animated-hover hide" href="javascript:void(0);"><svg class="menu_icon faa-tada" aria-hidden="true" style="width:1.30em;height:1.30em;vertical-align:-0.15em;fill:currentColor;overflow:hidden;"><use xlink:href="#icon-maoliang"></use></svg><span class="menu_word" style="font-size:17px"> 个人</span><i class="fas fa-chevron-down"></i></a><ul class="menus_item_child"><li><a class="site-page child faa-parent animated-hover" href="/custom/work.html"><svg class="menu_icon faa-tada" aria-hidden="true" style="width:1.30em;height:1.30em;vertical-align:-0.15em;fill:currentColor;overflow:hidden;"><use xlink:href="#icon-lianjie">                   </use></svg><span class="menu_word" style="font-size:17px"> 项目</span></a></li><li><a class="site-page child faa-parent animated-hover" href="/personal/about/"><svg class="menu_icon faa-tada" aria-hidden="true" style="width:1.30em;height:1.30em;vertical-align:-0.15em;fill:currentColor;overflow:hidden;"><use xlink:href="#icon-paperplane">                   </use></svg><span class="menu_word" style="font-size:17px"> 关于</span></a></li><li><a class="site-page child faa-parent animated-hover" href="/personal/growth/"><svg class="menu_icon faa-tada" aria-hidden="true" style="width:1.30em;height:1.30em;vertical-align:-0.15em;fill:currentColor;overflow:hidden;"><use xlink:href="#icon-xianxingshalou">                   </use></svg><span class="menu_word" style="font-size:17px"> 成长</span></a></li></ul></div></div></div></div><div class="post" id="body-wrap"><header class="post-bg" id="page-header"><nav id="nav"><span id="blog_name"><a id="site-name" href="/">Yangjiayu</a></span><div id="menus"><div class="menus_items"><div class="menus_item"><a class="site-page faa-parent animated-hover" href="/"><svg class="menu_icon faa-tada" aria-hidden="true" style="width:1.30em;height:1.30em;vertical-align:-0.15em;fill:currentColor;overflow:hidden;"><use xlink:href="#icon-home"></use></svg><span class="menu_word" style="font-size:17px"> 首页</span></a></div><div class="menus_item"><a class="site-page group faa-parent animated-hover hide" href="javascript:void(0);"><svg class="menu_icon faa-tada" aria-hidden="true" style="width:1.30em;height:1.30em;vertical-align:-0.15em;fill:currentColor;overflow:hidden;"><use xlink:href="#icon--article"></use></svg><span class="menu_word" style="font-size:17px"> 文章</span><i class="fas fa-chevron-down"></i></a><ul class="menus_item_child"><li><a class="site-page child faa-parent animated-hover" href="/archives/"><svg class="menu_icon faa-tada" aria-hidden="true" style="width:1.30em;height:1.30em;vertical-align:-0.15em;fill:currentColor;overflow:hidden;"><use xlink:href="#icon-guidang1">                   </use></svg><span class="menu_word" style="font-size:17px"> 归档</span></a></li><li><a class="site-page child faa-parent animated-hover" href="/tags/"><svg class="menu_icon faa-tada" aria-hidden="true" style="width:1.30em;height:1.30em;vertical-align:-0.15em;fill:currentColor;overflow:hidden;"><use xlink:href="#icon-sekuaibiaoqian">                   </use></svg><span class="menu_word" style="font-size:17px"> 标签</span></a></li><li><a class="site-page child faa-parent animated-hover" href="/categories/"><svg class="menu_icon faa-tada" aria-hidden="true" style="width:1.30em;height:1.30em;vertical-align:-0.15em;fill:currentColor;overflow:hidden;"><use xlink:href="#icon-fenlei">                   </use></svg><span class="menu_word" style="font-size:17px"> 分类</span></a></li></ul></div><div class="menus_item"><a class="site-page group faa-parent animated-hover hide" href="javascript:void(0);"><svg class="menu_icon faa-tada" aria-hidden="true" style="width:1.30em;height:1.30em;vertical-align:-0.15em;fill:currentColor;overflow:hidden;"><use xlink:href="#icon-pinweishenghuo"></use></svg><span class="menu_word" style="font-size:17px"> 休闲</span><i class="fas fa-chevron-down"></i></a><ul class="menus_item_child"><li><a class="site-page child faa-parent animated-hover" href="/life/music/"><svg class="menu_icon faa-tada" aria-hidden="true" style="width:1.30em;height:1.30em;vertical-align:-0.15em;fill:currentColor;overflow:hidden;"><use xlink:href="#icon-yinle">                   </use></svg><span class="menu_word" style="font-size:17px"> 八音盒</span></a></li><li><a class="site-page child faa-parent animated-hover" href="/life/movies/"><svg class="menu_icon faa-tada" aria-hidden="true" style="width:1.30em;height:1.30em;vertical-align:-0.15em;fill:currentColor;overflow:hidden;"><use xlink:href="#icon-dianying1">                   </use></svg><span class="menu_word" style="font-size:17px"> 影院</span></a></li><li><a class="site-page child faa-parent animated-hover" href="/life/games/"><i class="fa-fw fas fa-dumbbell faa-tada"></i><span class="menu_word" style="font-size:17px"> 健身</span></a></li><li><a class="site-page child faa-parent animated-hover" href="/life/books/"><i class="fa-fw fas fa-book-open faa-tada"></i><span class="menu_word" style="font-size:17px"> 书籍</span></a></li></ul></div><div class="menus_item"><a class="site-page group faa-parent animated-hover hide" href="javascript:void(0);"><svg class="menu_icon faa-tada" aria-hidden="true" style="width:1.30em;height:1.30em;vertical-align:-0.15em;fill:currentColor;overflow:hidden;"><use xlink:href="#icon-shejiaoxinxi"></use></svg><span class="menu_word" style="font-size:17px"> 社交</span><i class="fas fa-chevron-down"></i></a><ul class="menus_item_child"><li><a class="site-page child faa-parent animated-hover" href="/social/fcircle/"><i class="fa-fw fas fa-pen-nib faa-tada"></i><span class="menu_word" style="font-size:17px"> 未定稿</span></a></li><li><a class="site-page child faa-parent animated-hover" href="/comments/"><svg class="menu_icon faa-tada" aria-hidden="true" style="width:1.30em;height:1.30em;vertical-align:-0.15em;fill:currentColor;overflow:hidden;"><use xlink:href="#icon-liuyan">                   </use></svg><span class="menu_word" style="font-size:17px"> 留言板</span></a></li></ul></div><div class="menus_item"><a class="site-page group faa-parent animated-hover hide" href="javascript:void(0);"><svg class="menu_icon faa-tada" aria-hidden="true" style="width:1.30em;height:1.30em;vertical-align:-0.15em;fill:currentColor;overflow:hidden;"><use xlink:href="#icon-maoliang"></use></svg><span class="menu_word" style="font-size:17px"> 个人</span><i class="fas fa-chevron-down"></i></a><ul class="menus_item_child"><li><a class="site-page child faa-parent animated-hover" href="/custom/work.html"><svg class="menu_icon faa-tada" aria-hidden="true" style="width:1.30em;height:1.30em;vertical-align:-0.15em;fill:currentColor;overflow:hidden;"><use xlink:href="#icon-lianjie">                   </use></svg><span class="menu_word" style="font-size:17px"> 项目</span></a></li><li><a class="site-page child faa-parent animated-hover" href="/personal/about/"><svg class="menu_icon faa-tada" aria-hidden="true" style="width:1.30em;height:1.30em;vertical-align:-0.15em;fill:currentColor;overflow:hidden;"><use xlink:href="#icon-paperplane">                   </use></svg><span class="menu_word" style="font-size:17px"> 关于</span></a></li><li><a class="site-page child faa-parent animated-hover" href="/personal/growth/"><svg class="menu_icon faa-tada" aria-hidden="true" style="width:1.30em;height:1.30em;vertical-align:-0.15em;fill:currentColor;overflow:hidden;"><use xlink:href="#icon-xianxingshalou">                   </use></svg><span class="menu_word" style="font-size:17px"> 成长</span></a></li></ul></div></div><center id="name-container"><a id="page-name" href="javascript:scrollToTop()">PAGE_NAME</a></center><div id="nav-right"><div id="search-button"><a class="search faa-parent animated-hover" title="检索站内任何你想要的信息"><svg class="faa-tada icon" style="height:24px;width:24px;fill:currentColor;position:relative;top:6px" aria-hidden="true"><use xlink:href="#icon-valentine_-search-love-find-heart"></use></svg><span> 搜索</span></a></div><a class="meihua faa-parent animated-hover" onclick="toggleWinbox()" title="美化设置-自定义你的风格" id="meihua-button"><svg class="faa-tada icon" style="height:26px;width:26px;fill:currentColor;position:relative;top:8px" aria-hidden="true"><use xlink:href="#icon-tupian1"></use></svg></a><button class="sun_moon rikka-mode-toggle" type="button" onclick="switchNightMode()" title="解除封印 · 切换夜间模式" aria-label="解除封印 · 切换夜间模式" aria-pressed="false" id="nightmode-button"><span class="rikka-eye" aria-hidden="true"><span class="rikka-eye-pupil"></span></span></button><div id="toggle-menu"><a><i class="fas fa-bars fa-fw"></i></a></div></div></div></nav><div id="post-info"><h1 class="post-title">对话框之后：Personal Agent 如何终结「人找软件」的时代</h1><div id="post-meta"><div class="meta-firstline"><span class="post-meta-date"><svg class="meta_icon post-meta-icon" style="width:30px;height:30px;position:relative;top:10px"><use xlink:href="#icon-rili"></use></svg><span class="post-meta-label">发表于 </span><time class="post-meta-date-created" datetime="2026-11-28T14:05:00.000Z" title="发表于 2026-11-28 22:05:00">2026-11-28</time><span class="post-meta-separator">|</span><svg class="meta_icon post-meta-icon" style="width:18px;height:18px;position:relative;top:5px"><use xlink:href="#icon-gengxin1"></use></svg><span class="post-meta-label">更新于</span><time class="post-meta-date-updated" datetime="2026-11-28T14:05:00.000Z" title="更新于 2026-11-28 22:05:00">2026-11-28</time></span><span class="post-meta-categories"><span class="post-meta-separator">|</span><svg class="meta_icon post-meta-icon" style="width:18px;height:18px;position:relative;top:5px"><use xlink:href="#icon-biaoqian"></use></svg><a class="post-meta-categories" href="/categories/AI/">AI</a></span></div><div class="meta-secondline"><span class="post-meta-separator">|</span><span class="post-meta-wordcount"><svg class="meta_icon post-meta-icon" style="width:25px;height:25px;position:relative;top:8px"><use xlink:href="#icon-charuword"></use></svg><span class="post-meta-label">字数总计:</span><span class="word-count">5054</span><span class="post-meta-separator">|</span><svg class="meta_icon post-meta-icon" style="width:20px;height:20px;position:relative;top:5px"><use xlink:href="#icon-shizhong"></use></svg><span class="post-meta-label">阅读时长:</span><span>15分钟</span></span><span class="post-meta-separator">|</span><span class="post-meta-pv-cv" id="" data-flag-title="对话框之后：Personal Agent 如何终结「人找软件」的时代"><svg class="meta_icon post-meta-icon" style="width:25px;height:25px;position:relative;top:5px"><use xlink:href="#icon-eye"></use></svg><span class="post-meta-label">阅读量:</span><span id="busuanzi_value_page_pv"><i class="fa-solid fa-spinner fa-spin"></i></span></span></div></div></div><section class="main-hero-waves-area waves-area"><svg class="waves-svg" xmlns="http://www.w3.org/2000/svg" xlink="http://www.w3.org/1999/xlink" viewBox="0 24 150 28" preserveAspectRatio="none" shape-rendering="auto"><defs><path id="gentle-wave" d="M -160 44 c 30 0 58 -18 88 -18 s 58 18 88 18 s 58 -18 88 -18 s 58 18 88 18 v 44 h -352 Z"></path></defs><g class="parallax"><use href="#gentle-wave" x="48" y="0"></use><use href="#gentle-wave" x="48" y="3"></use><use href="#gentle-wave" x="48" y="5"></use><use href="#gentle-wave" x="48" y="7"></use></g></svg></section></header><main class="layout" id="content-inner"><div id="post"><article class="post-content" id="article-container"><p>早上睁眼，拿起手机，订一张去北京的高铁票。</p>
+<p>打开 12306，选出发地、目的地、日期，挑车次和座位，确认支付。接着你想约朋友喝杯咖啡，退出 12306，划到下一屏找到美团，搜门店，翻优惠券。这时候群里有人催报表，你切到飞书，翻历史记录，下载附件。</p>
+<p>三件事，三个 App，三套菜单，三种操作习惯。这套动作我做了十年，熟练到不觉得里面还有成本。</p>
+<h2 id="一、过去二十年的底层逻辑，是「人找软件」">一、过去二十年的底层逻辑，是「人找软件」</h2>
+<p>界面越做越扁平，手势越做越丝滑，本质没变：人迁就机器的逻辑。我们脑子里被塞进了不同 App 的树状菜单、不同的操作流和交互习惯。想用一项服务，第一件事是先想起来它装在哪个 App 里，第二件事是找到那个功能被藏在了第几层。</p>
+<p>两年前大模型起来，几乎所有产品经理都在干同一件事：在 App 底部塞一个输入框。但用久了会发现，对话框并没有真的解决上面那个问题。它更像一台被动的知识问答机，你踢它一脚，它动一下；你不理它，它就停在那里。它记不住你昨天说过什么，也没有办法在你合上笔记本之后，替你把一件复杂的事办完。</p>
+<p>这几个「不」凑在一起，正好是 Personal Agent 想补的那块。</p>
+<h2 id="二、我的粗略估算：从千亿到十万亿">二、我的粗略估算：从千亿到十万亿</h2>
+<p>在聊技术之前，先聊账本，因为账本决定了这件事值不值得这么多人押进去。</p>
+<p>我的观察是，大模型能力每溢出一次，就会长出一种新的产品形态，而这些形态对应的商业空间不在一个数量级上。粗略分三段：</p>
+<p>第一段以 ChatGPT 为代表，解决「获取信息」。以前要翻十个网页，现在可以先让模型整理成一段话。</p>
+<p>第二段以 Claude Code 为代表，解决「完成软件任务」。它不只会回答，还会写代码、跑测试、修 Bug，参与把一个具体任务做完。</p>
+<p>第三段就是 Personal Agent，它瞄准的是整个社会的服务业。</p>
+<p>下面这三个数量级，千亿、万亿、十万亿，是我自己按「用户愿意为这件事花多少钱」粗估出来的，不是市场调研数字，看趋势，别当结论。</p>
+<p>服务业听起来很宏观，落到具体场景其实很好懂。你可能需要一个懂你身体状况的营养师；一个根据家庭负债和风险偏好帮你长期盯盘、平衡配置的理财管家；一个辅导孩子功课、随时在线的私人家教；一个负责你出差订票、比价、退改签的差旅秘书。</p>
+<p>以前普通人雇不起这么多专属角色，请一个私人营养师就够了不起了。而通用大模型虽然懂所有的营养学、金融学和数学，它缺三样东西：没有你的上下文，不认识你；没有手和脚，办不了事；也没有权限，进不去你的日历、邮箱和账户。</p>
+<p>所以 Personal Agent 真正改变的是交互的方向：从「以应用为中心」变成「以人为中心」。以前你得懂美团、懂同程、懂雪球、懂各种后台；以后你只需要有一个懂你的 Agent，底层的 API、软件模块、线下服务通道，全都变成它在背后调度的 Tool。这也是大厂愿意在这里重注的原因，它看起来像后移动互联网时代真正的入口。</p>
+<h2 id="三、Harness：决定成败的是四件工程事">三、Harness：决定成败的是四件工程事</h2>
+<p>讲到这里，做研发的同事通常会嘀咕一句：不就是个挂着长期 Memory 的 Agent 吗。</p>
+<p>我一开始也这么想。后来去看 Meta 的 Muse，和 DeepSeek 十月底公开的那个 Super-agent 原型（<code>dsh-superagent</code>，面向单个 GitHub 仓库的主动服务研究原型，官方也说过公开版本和内部版本不一致，不能当产品文档读），才发现真正拉开差距的不是模型的单轮智商，而是围绕模型搭的那套运行时，也就是 Harness。</p>
+<p>我把它拆成四件事，每一件都对应一个具体的失败。</p>
+<h3 id="1-关掉网页之后，任务还在不在">1. 关掉网页之后，任务还在不在</h3>
+<p>普通 Chatbot 的生命周期是请求和响应：你关掉网页，会话就暂停了。</p>
+<p>那么问题来了。你让 Agent 跑一份长程研究，资料下载到一半，你去睡觉。文件放在哪？浏览器登录态还在不在？明天早上醒来，它凭什么还能从那一步接着做？</p>
+<p>Muse 的答案很直接：给每个注册用户在云端开一台专属的 Linux VM。文件、本地进程、Chromium、Workflow Daemon 都在 VM 里面；模型推理、推送通道和凭据保险箱在 VM 外面。这台机器只有两个核、大约 8 GiB 内存，不是用来跑大模型的，是用来跑脚本、浏览器和文件的。</p>
+<p>这个拆分解释了「Always-on」到底指什么。它不是指模型一直在推理（那太贵了），而是指执行现场一直留在远端。Muse 的命令执行里有个 <code>yield_ms</code>，默认只在前台等 10 秒，超时就转入后台，也可以用 <code>background</code> 主动后台启动；之后用 <code>process.list</code> 看有哪些进程、<code>process.log</code> 翻累计输出、<code>process.poll</code> 取增量、<code>process.kill</code> 收掉进程树。你交代的渲染任务转到后台了，你可以去干别的，结果到了再回来看。</p>
+<p>这里要分清两种「不用你在场」的机制，它们经常被混着说。</p>
+<p>一种是 Goal 模式。它的本质是把驱动权从「人类的一轮指令」换成「一个状态的收敛」。你不再说「先做 A 再做 B」，而是直接给一个终态，比如生成一份能验收的报告，然后由 Driver 反复驱动它自己迭代、验证，直到达成目标。这很强，一个晚上能推完一大堆步骤，但触发权在你手里，你得先把一个愿望写成一个可验收的终态。</p>
+<p>另一种是 Always On OS。它有自己的生命周期：守护进程、定时任务、后台进程，以及一个对外暴露的 Webhook 端口。这意味着 Agent 可以在没人下指令的时候自然苏醒。两者更像是递进的三层结构：前台的 Frontdesk 层负责派发工单、维持毫秒级响应；Go Mode 层负责闭环验收和自动收敛，跑在 Always On OS 上；最底下的物理层负责持久化状态、守住登录态、隔离环境。</p>
+<p>我的判断是，Goal 模式解决的是「一次把活干完」，Always-on 解决的是「在你不在场的时间里接着干」。前者是能力问题，后者是关系问题，而 Personal Agent 卖的是后者。</p>
+<h3 id="2-后厨炒菜的时候，你能不能改单">2. 后厨炒菜的时候，你能不能改单</h3>
+<p>第二个问题出在交互上。</p>
+<p>深度调研要跑三十分钟。这三十分钟里界面是死的吗？你说一句「先别动数据库相关的包」，这句话是排队等它跑完，还是直接塞进那轮正在推理的上下文里，把它的判断搅乱？</p>
+<p>拿餐厅打比方就很清楚。你点完菜，后厨在炒，你随时能叫住服务员：这道菜不要放辣，再加一碗米饭，先看下多少钱。你不需要等菜炒完才能说话。</p>
+<p>落到架构上，就是 Frontdesk Agent 和 Executor Agent 的分工。Frontdesk 维持你那条永不中断的主会话，听懂意图，维护短期上下文；遇到重活，它用 <code>spawn_subagent</code> 之类的方式派一张工单，起一个独立的 Executor 在沙箱里跑测试、跑爬取。后台跑三十分钟，前台照样毫秒级回你，你可以中途打断、插话、追加条件，不会因为后台阻塞而假死。</p>
+<p>如果你用过 Claude Code，可能知道 BTW 这类命令。为什么社区需要它？因为 Agent 在后台狂改代码的时候，你想问一句「这个函数为什么这么写」，要么等它干完，要么另开一个会话，而后者会污染它的上下文。BTW 的解法是 fork 一个临时会话，旁敲侧击地问。问题在于，它本质上是交互层的一个补丁，底层还是单 Agent 的串行心智，还得让用户自己判断：我这句话是主任务，还是随便问一句。</p>
+<p>做通用 Personal Agent，不能要求非技术用户去学命令行指令，也不该让他们做这种判断。所以我把解耦放在架构层：用户永远只感知到前台，脏活累活全部丢给 Executor。防阻塞和防上下文污染变成系统内建的能力，交互门槛降到零。</p>
+<p>代价是多了路由。哪句话是新的委托，哪句话是给已有工单的补充，哪句话只是闲聊，Frontdesk 必须判断清楚。判断错了，轻则多出一张重复工单，重则改错了任务。这部分工作就落到下一件事上。</p>
+<h3 id="3-Human-in-the-loop-到-on-the-loop">3. Human-in-the-loop 到 on-the-loop</h3>
+<p>我们以前说 Human-in-the-loop，指的是模型走一步，弹个窗让你确认一次。听起来很安全，实际体验是点十几次之后人就麻了，开始无脑点同意。认知负荷一点没降，安全也只是纸面上的。</p>
+<p>DeepSeek 那套原型给了一个更清楚的抽象。入站消息先由 Source 转成 Trigger；Engine 负责保存和路由；新工作候选交给 Eval，按 Policy 研判接不接；接单后建立带 Mandate 的 Ticket，通过 Assignment 交给 Executor；Subscription 把未来的变化接到这项已经存在的委托上；Outbox 保存待发送的内容、目标渠道和投递状态；Panel 让你看谁在跑、谁在等事件、谁需要你决定，也能补要求和叫停。</p>
+<p>用一个例子走一遍：「阿里跌破 100 美元的时候，给我出一份深度研报。」</p>
+<p>这句话只给了目标和阈值，没给股票代码、计价货币、监控频率和交易时段。系统要结合上文推断出是 BABA 美股、100 美元，只在交易日常规时段盯，用高实时性的行情推送，而不是塞进半小时跑一次的 Heartbeat。这些推断应该保存成一条可查看、可修改的关注记录，回执里用一句话跟你确认，你随时可以改，不必自己填每个字段。</p>
+<p>关键在于价格比较这个动作不需要模型。它由 Source 的程序完成，等待期间不消耗 Token；条件命中后先把快讯写进 Outbox，再让研究候选进 Eval 评估。这样「帮我盯着」这件事的成本就从「一直有个模型在思考」变成了「一个比较运算加一次唤醒」。</p>
+<p>第三条是 Watchdog。Worker 一直在忙，不等于有进展。跑同一个报错的单测跑八十遍，这种死循环在长任务里很常见。所以需要一个独立进程定期研判进展，偏离目标时主动干预，或者向上汇报。人只在 Panel 上做关键决策和最终验收，这就是 on-the-loop 和 out-of-the-loop 的区别：你可以不看，但出事的时候你能看得到、拦得住。</p>
+<p>这里有个特别容易忽略的细节：消息收到、输入被读到、要求真的生效、工作完成、通知送达，是五件不同的事情，必须分开记录。否则很容易出现「系统显示已确认，其实那句话还躺在队列里」这种让人彻底失去信任的故障。</p>
+<h3 id="4-从-ReAct-到-CodeAct">4. 从 ReAct 到 CodeAct</h3>
+<p>最后一个变化在执行范式上。</p>
+<p>ReAct 循环大家都熟：模型想一步，调一个 Tool，拿回结果，塞进 Context，再想下一步。单步判断的任务里这套很好用，也方便把每个动作展示给用户。但碰到批量检索和数据清洗就很糟糕：中间充满冗余的自然语言，上下文窗口迅速被撑满，Token 成本高，速度还慢。</p>
+<p>CodeAct，或者叫 Programmatic Tool Calling，换掉了重复步骤的负责人。模型不再单步调 Tool，而是直接写一段带循环、条件分支和并发的代码，扔进沙箱一次执行。代码在本地同时拉五个 API，在内存里完成清洗、排序、去重，最后只把高价值的结果交回模型。ReAct 把每一步交给模型，CodeAct 把可预测的部分交给程序。</p>
+<p>这个边界值得说清楚：控制流已经稳定的阶段适合用代码，比如数据计算、并发查询再合并、列表去重排序、按固定顺序调用几个工具并做有限重试。而每个结果都会改变下一步语义判断的、需要用户审批的、最终答案必须保留原始引用的、流程还没探索清楚的，仍然应该直接调工具。把所有调用塞进代码，只会把可读和可审批的东西一起埋掉。</p>
+<p>省 Token 只是表层收益。真正重要的是，跑通的代码轨迹可以沉淀成可复用的 Skill：今天摸索出来的一套报表流程，明天可以原样复用。而且代码是可 diff、可回放、可写单测、可回滚的，于是「让 Agent 改进自己」这件事终于有了可验证的对象，而不是对着一句没法测的 Prompt 反复猜。这是 RSI 能工程化的前提，也是我在上一篇里拆自进化 Agent 时最看重的一点。</p>
+<h2 id="四、为什么还没有统治级产品：三根铁柱">四、为什么还没有统治级产品：三根铁柱</h2>
+<p>逻辑这么顺，产品却没出来，因为要同时立住三根柱子。</p>
+<p>第一根是智能的分寸感。现在的模型在长程拆解上进步很大，但做 Personal Agent 最难的不是能力有多强，是分寸有多好，也就是什么时候该找你、什么时候该闭嘴。每天早中晚三条不痛不痒的 Push，第二天就被人卸载，这叫骚扰；明明看到你明天飞北京的航班取消了，却一声不吭，这叫失职。这个打扰阈值要按职业、性格、历史习惯动态调整，是很细的体验工程。Muse 里甚至有个 <code>muse.nothing_to_do</code>：一份后台交接处理完了，判断不值得占用你的注意力，就不通知。主动服务的评价标准，从来不是发了多少条提醒，而是哪一条提醒值得你抬头看一眼。</p>
+<p>第二根是供给的连接壁垒。Agent 智商再高，困在手机系统的孤岛里也只是个打字机。海外有相对开放的 API、Stripe 支付、Zapier 和 MCP 生态；国内各家 App 还是深井式围墙。你的 Agent 能不能直接拉起打车，能不能调电商接口，能不能读你的日历和邮箱，这些不是模型能力问题，是生态和授权问题。没有真实服务的闭环，Personal Agent 就只能停在写文档、做 PPT，走不进生活。</p>
+<p>第三根是安全与信任。让 Agent 盯账户、处理邮件、管钱，你怎么保证它不被提示词注入攻击，怎么保证它看错一个数字就把钱买了垃圾理财。合理的做法是渐进式授权：只读操作放开；高危写操作、资金划拨、对外发送敏感信息，全部走审批流。而且这套授权要跟着委托走，不能因为「订阅了行情」就把权限范围顺带扩大。信任是一点一点攒起来的，毁掉只需要一次越权。</p>
+<h2 id="五、补贴大战，和心智的排他性">五、补贴大战，和心智的排他性</h2>
+<p>去年阿里千问为了推应用，请全国人民喝了奶茶。我猜这个春节，各大厂很可能会在春晚和各渠道掀起一场 Personal Agent 的补贴大战。这话听起来像玩笑，但国内互联网有个很朴素的经验：在这么充分竞争的环境里，哪怕 Sam Altman 本人来，他也得下场发红包。</p>
+<p>发红包送奶茶俗不俗？如果只看短期，是俗的。但如果你接受了前面那笔从万亿软件到十万亿服务业的账，就会明白大厂在焦虑什么：用户对主 Agent 的心智占据是排他的。</p>
+<p>你手机里可以装十个外卖软件比价，但你不会同时日常使用十个 Personal Agent。谁先靠一次真实的闭环服务，哪怕只是订一杯咖啡、抢一次春运票，让人尝到「软件找人」的甜头，谁就锁定了下一个十年的系统级心智。</p>
+<p>不过我更愿意用巴菲特那句老话看这件事：市场短期是投票机，长期是称重机。红包决定的是 DAU 的脉冲，像股价的剧烈波动；决定一个产品能不能活过周期的，是它背后那套长坡厚雪的东西：架构能不能持续服务，执行环境安不安全，Agent 是不是真的越用越懂你。</p>
+<h2 id="六、如果自己动手，先立哪根柱子">六、如果自己动手，先立哪根柱子</h2>
+<p>这里我给一个不那么激进的默认建议。</p>
+<p>三根柱子里，先做智能分寸感的团队最容易死在供给和信任上，因为主动提醒做得再细，Agent 也办不成事。我的排序是：先立供给和执行，再谈主动。</p>
+<p>具体一点，最小可用版本先解决三件事：一个能在你关掉网页后继续跑的执行环境；一条能保存委托和状态的记录，明确哪一步在等什么条件；一套只读默认放开、写操作要审批的权限边界。这三件做到了，你至少可以交付「我交代一件长任务，明天早上拿到结果」这种能验证的闭环。订阅、主动提醒、Watchdog 都是在这个闭环上长出来的，缺了闭环，主动服务只会变成骚扰。</p>
+<p>要验证有没有做对，别只看提醒点击率。更值得记的是：长任务中断后恢复的成功率，重复投递和重复副作用的发生次数，必须审批却漏过去的次数，以及同一类委托第二次执行时模型回合数有没有下降。这几个数字里哪一个变差，都比 Token 省了多少更值得停下来看看。</p>
+<h2 id="七、留给我的两个问题">七、留给我的两个问题</h2>
+<p>过去二十年，我们每天有几小时耗在由无数 App 和菜单堆起来的数字世界里，充当操作工。这件事被当成理所当然，甚至被当成「会用手机」。</p>
+<p>如果 Personal Agent 真的替我们推开了那扇门，那么两个问题会一起到来。作为普通人，我该怎么跟一个可能比我更了解自己日程和偏好的数字分身相处？作为开发者和业务创造者，当界面不再给人看、而是给 Agent 调用的时候，团队的核心竞争力和业务护城河，又到底该建在哪里？</p>
+<p>我还没有答案。这也是我一边看 Muse 和 Super-agent 的材料、一边自己动手写的原因：光看架构图推不出这两个问题的答案，只有真的把一套 Always-on 的东西跑起来，才知道它会在哪一步让你不放心。</p>
+<p>本文整理自 2026 年 11 月的一次内部早餐会分享，删掉了幻灯片页码和备注，结构和顺序基本保留。</p>
+</article><div class="post-copyright"><div class="post-copyright__title"><span class="post-copyright-info"><h>对话框之后：Personal Agent 如何终结「人找软件」的时代</h></span></div><div class="post-copyright__type"><span class="post-copyright-info"><a href="https://blog.20040829.xyz/posts/2cae2e25.html">https://blog.20040829.xyz/posts/2cae2e25.html</a></span></div><div class="post-copyright-m"><div class="post-copyright-m-info"><div class="post-copyright-a"><h>作者</h><div class="post-copyright-cc-info"><h>Yangjiayu</h></div></div><div class="post-copyright-c"><h>发布于</h><div class="post-copyright-cc-info"><h>2026-11-28</h></div></div><div class="post-copyright-u"><h>更新于</h><div class="post-copyright-cc-info"><h>2026-11-28</h></div></div><div class="post-copyright-c"><h>许可协议</h><div class="post-copyright-cc-info"><a class="icon" rel="noopener" target="_blank" title="Creative Commons" href="https://creativecommons.org/"><i class="fab fa-creative-commons"></i></a><a rel="noopener" target="_blank" title="CC BY-NC-SA 4.0" href="https://creativecommons.org/licenses/by-nc-sa/4.0/">CC BY-NC-SA 4.0</a></div></div></div></div></div><div class="tag_share"><div class="post-meta__tag-list"><a class="post-meta__tags" href="/tags/Agent/"><div class="tags-punctuation"><svg class="faa-tada icon" style="height:1.1em;width:1.1em;fill:currentColor;position:relative;top:2px;margin-right:3px" aria-hidden="true"><use xlink:href="#icon-sekuaibiaoqian"></use></svg></div>Agent</a><a class="post-meta__tags" href="/tags/%E4%B8%8A%E4%B8%8B%E6%96%87%E5%B7%A5%E7%A8%8B/"><div class="tags-punctuation"><svg class="faa-tada icon" style="height:1.1em;width:1.1em;fill:currentColor;position:relative;top:2px;margin-right:3px" aria-hidden="true"><use xlink:href="#icon-sekuaibiaoqian"></use></svg></div>上下文工程</a><a class="post-meta__tags" href="/tags/%E7%B3%BB%E7%BB%9F%E8%AE%BE%E8%AE%A1/"><div class="tags-punctuation"><svg class="faa-tada icon" style="height:1.1em;width:1.1em;fill:currentColor;position:relative;top:2px;margin-right:3px" aria-hidden="true"><use xlink:href="#icon-sekuaibiaoqian"></use></svg></div>系统设计</a><a class="post-meta__tags" href="/tags/Personal-Agent/"><div class="tags-punctuation"><svg class="faa-tada icon" style="height:1.1em;width:1.1em;fill:currentColor;position:relative;top:2px;margin-right:3px" aria-hidden="true"><use xlink:href="#icon-sekuaibiaoqian"></use></svg></div>Personal Agent</a></div></div><link rel="stylesheet" href="/css/coin.css" media="defer" onload="this.media='all'"/><div class="post-reward"><button class="tip-button reward-button"><span class="tip-button__text">投喂作者</span><div class="coin-wrapper"><div class="coin"><div class="coin__middle"></div><div class="coin__back"></div><div class="coin__front"></div></div></div><div class="reward-main"><ul class="reward-all"><li class="reward-item"><a href="https://bilibili123.oss-cn-beijing.aliyuncs.com/about/%E5%BE%AE%E4%BF%A1%E6%94%AF%E4%BB%98.jpg" target="_blank"><img decoding="async" class="post-qr-code-img" src="https://bilibili123.oss-cn-beijing.aliyuncs.com/about/%E5%BE%AE%E4%BF%A1%E6%94%AF%E4%BB%98.jpg" alt="微信"/></a><div class="post-qr-code-desc">微信</div></li><li class="reward-item"><a href="https://bilibili123.oss-cn-beijing.aliyuncs.com/about/%E6%94%AF%E4%BB%98%E5%AE%9D.jpg" target="_blank"><img loading="lazy" decoding="async" class="post-qr-code-img" src="https://bilibili123.oss-cn-beijing.aliyuncs.com/about/%E6%94%AF%E4%BB%98%E5%AE%9D.jpg" alt="支付宝"/></a><div class="post-qr-code-desc">支付宝</div></li></ul></div></button></div><audio id="coinAudio" src="https://npm.elemecdn.com/akilar-candyassets@1.0.36/audio/aowu.m4a"></audio><script defer="defer" src="/js/coin.js"></script><nav class="pagination-post" id="pagination"><div class="prev-post pull-left"><a href="/posts/327a4380.html"><img loading="lazy" decoding="async" class="prev-cover" src="/assets/post-covers/greenhouse.149c3a83984f.webp" onerror="onerror=null;src='/assets/r2.jpg'" alt="cover of previous post"><div class="pagination-info"><div class="label">上一篇</div><div class="prev_info">Sorry, this account is ineligible to use Antigravity</div></div></a></div><div class="next-post pull-right"><a href="/posts/0.html"><img loading="lazy" decoding="async" class="next-cover" src="/assets/post-covers/morning-station.f1e5cce72609.webp" onerror="onerror=null;src='/assets/r2.jpg'" alt="cover of next post"><div class="pagination-info"><div class="label">下一篇</div><div class="next_info">GPT 好玩的东东：从 Chat、Work、Codex 到云端常驻的 dots</div></div></a></div></nav><div class="relatedPosts"><div class="headline"><i class="fas fa-thumbs-up fa-fw"></i><span>相关推荐</span></div><div class="relatedPosts-list"><div><a href="/posts/cf23ebd1.html" title="Agent 不只是一个循环：从分层架构到对话分叉与压缩"><img loading="lazy" decoding="async" class="cover" src="/assets/post-covers/game-room.6f077ad97d46.webp" alt="cover"><div class="content is-center"><div class="date"><i class="fas fa-history fa-fw"></i> 2026-10-25</div><div class="title">Agent 不只是一个循环：从分层架构到对话分叉与压缩</div></div></a></div><div><a href="/posts/81a3f864.html" title="面试官问什么是本体，我没答上来：补完课聊聊模型缺的那张地图"><img loading="lazy" decoding="async" class="cover" src="/assets/post-covers/rainy-cafe.3767e3708e20.webp" alt="cover"><div class="content is-center"><div class="date"><i class="fas fa-history fa-fw"></i> 2026-11-03</div><div class="title">面试官问什么是本体，我没答上来：补完课聊聊模型缺的那张地图</div></div></a></div><div><a href="/posts/23db8c91.html" title="一本书 608 页，Agent 只读了 22%：book-to-skill 的原理和一次完整实测"><img loading="lazy" decoding="async" class="cover" src="/assets/post-covers/snow-street.0c30fef2a1a8.webp" alt="cover"><div class="content is-center"><div class="date"><i class="fas fa-history fa-fw"></i> 2026-11-02</div><div class="title">一本书 608 页，Agent 只读了 22%：book-to-skill 的原理和一次完整实测</div></div></a></div><div><a href="/posts/45dc7466.html" title="如何打造一个自进化的 Agent：逐行拆解 autoresearch"><img loading="lazy" decoding="async" class="cover" src="/assets/post-covers/bakery-morning.b53a41109892.webp" alt="cover"><div class="content is-center"><div class="date"><i class="fas fa-history fa-fw"></i> 2026-10-30</div><div class="title">如何打造一个自进化的 Agent：逐行拆解 autoresearch</div></div></a></div><div><a href="/posts/c4f900c3.html" title="AI 为什么算不对你还剩几天年假：把本体真正用起来"><img loading="lazy" decoding="async" class="cover" src="/assets/post-covers/rainy-cafe.3767e3708e20.webp" alt="cover"><div class="content is-center"><div class="date"><i class="fas fa-history fa-fw"></i> 2026-11-03</div><div class="title">AI 为什么算不对你还剩几天年假：把本体真正用起来</div></div></a></div><div><a href="/posts/c9bd6dc.html" title="浏览器自动化到底分几层：Harness、browser-use、Playwright、坐标流怎么选"><img loading="lazy" decoding="async" class="cover" src="/assets/post-covers/lighthouse-coast.04eaef956b85.webp" alt="cover"><div class="content is-center"><div class="date"><i class="fas fa-history fa-fw"></i> 2026-10-18</div><div class="title">浏览器自动化到底分几层：Harness、browser-use、Playwright、坐标流怎么选</div></div></a></div></div></div><hr/><div id="post-comment"><div class="comment-head"><div class="comment-headline"><i class="fas fa-comments fa-fw"></i><span> 评论</span></div></div><div class="comment-wrap"><div><div id="twikoo-wrap"></div></div></div></div></div><div class="aside-content" id="aside-content"><div class="sticky_layout"><div class="card-widget" id="card-toc"><div class="item-headline"><svg class="meta_icon" style="width:22px;height:22px;position:relative;top:5px"><use xlink:href="#icon-mulu1"></use></svg><span style="font-weight:bold">目录</span><span class="toc-percentage"></span></div><div class="toc-content"><ol class="toc"><li class="toc-item toc-level-2"><a class="toc-link" href="#%E4%B8%80%E3%80%81%E8%BF%87%E5%8E%BB%E4%BA%8C%E5%8D%81%E5%B9%B4%E7%9A%84%E5%BA%95%E5%B1%82%E9%80%BB%E8%BE%91%EF%BC%8C%E6%98%AF%E3%80%8C%E4%BA%BA%E6%89%BE%E8%BD%AF%E4%BB%B6%E3%80%8D"><span class="toc-text">一、过去二十年的底层逻辑，是「人找软件」</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E4%BA%8C%E3%80%81%E6%88%91%E7%9A%84%E7%B2%97%E7%95%A5%E4%BC%B0%E7%AE%97%EF%BC%9A%E4%BB%8E%E5%8D%83%E4%BA%BF%E5%88%B0%E5%8D%81%E4%B8%87%E4%BA%BF"><span class="toc-text">二、我的粗略估算：从千亿到十万亿</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E4%B8%89%E3%80%81Harness%EF%BC%9A%E5%86%B3%E5%AE%9A%E6%88%90%E8%B4%A5%E7%9A%84%E6%98%AF%E5%9B%9B%E4%BB%B6%E5%B7%A5%E7%A8%8B%E4%BA%8B"><span class="toc-text">三、Harness：决定成败的是四件工程事</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#1-%E5%85%B3%E6%8E%89%E7%BD%91%E9%A1%B5%E4%B9%8B%E5%90%8E%EF%BC%8C%E4%BB%BB%E5%8A%A1%E8%BF%98%E5%9C%A8%E4%B8%8D%E5%9C%A8"><span class="toc-text">1. 关掉网页之后，任务还在不在</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#2-%E5%90%8E%E5%8E%A8%E7%82%92%E8%8F%9C%E7%9A%84%E6%97%B6%E5%80%99%EF%BC%8C%E4%BD%A0%E8%83%BD%E4%B8%8D%E8%83%BD%E6%94%B9%E5%8D%95"><span class="toc-text">2. 后厨炒菜的时候，你能不能改单</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#3-Human-in-the-loop-%E5%88%B0-on-the-loop"><span class="toc-text">3. Human-in-the-loop 到 on-the-loop</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#4-%E4%BB%8E-ReAct-%E5%88%B0-CodeAct"><span class="toc-text">4. 从 ReAct 到 CodeAct</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%9B%9B%E3%80%81%E4%B8%BA%E4%BB%80%E4%B9%88%E8%BF%98%E6%B2%A1%E6%9C%89%E7%BB%9F%E6%B2%BB%E7%BA%A7%E4%BA%A7%E5%93%81%EF%BC%9A%E4%B8%89%E6%A0%B9%E9%93%81%E6%9F%B1"><span class="toc-text">四、为什么还没有统治级产品：三根铁柱</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E4%BA%94%E3%80%81%E8%A1%A5%E8%B4%B4%E5%A4%A7%E6%88%98%EF%BC%8C%E5%92%8C%E5%BF%83%E6%99%BA%E7%9A%84%E6%8E%92%E4%BB%96%E6%80%A7"><span class="toc-text">五、补贴大战，和心智的排他性</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%85%AD%E3%80%81%E5%A6%82%E6%9E%9C%E8%87%AA%E5%B7%B1%E5%8A%A8%E6%89%8B%EF%BC%8C%E5%85%88%E7%AB%8B%E5%93%AA%E6%A0%B9%E6%9F%B1%E5%AD%90"><span class="toc-text">六、如果自己动手，先立哪根柱子</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E4%B8%83%E3%80%81%E7%95%99%E7%BB%99%E6%88%91%E7%9A%84%E4%B8%A4%E4%B8%AA%E9%97%AE%E9%A2%98"><span class="toc-text">七、留给我的两个问题</span></a></li></ol></div></div></div></div></main><footer id="footer" style="background-color: transparent;"><div id="footer-wrap"><div class="rikka-footer-main"><div class="rikka-footer-intro"><div class="rikka-footer-heading"><img class="rikka-footer-avatar" src="/assets/rikka-avatar.273dc7d2b0f5.webp" width="56" height="56" alt="小鸟游六花" loading="lazy" decoding="async"/><strong>故事还在继续。</strong></div><p>代码、日常，和那些值得珍藏的小小奇迹。</p><div class="rikka-footer-status"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="m12 2 2.8 7.2L22 12l-7.2 2.8L12 22l-2.8-7.2L2 12l7.2-2.8Z"></path></svg><span>和六花一起，慢慢变强</span></div></div><nav class="rikka-footer-nav" aria-label="页脚导航"><a href="/personal/about/">关于我</a><a href="/archives/">文章归档</a><a href="/comments/">留点什么</a><a href="/social/link/">我的朋友</a><a href="/box/gallery/">我的画廊</a><a href="/custom/work.html">项目与实践</a></nav></div><div class="rikka-footer-bottom"><div class="copyright"><span>© 2025–2026 Yangjiayu</span></div><nav class="rikka-credits" aria-label="网站技术与源码"><a href="https://hexo.io/" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 2 9 5v10l-9 5-9-5V7Z M8 7v10m8-10v10M8 12h8"></path></svg>Hexo</a><a href="https://butterfly.js.org/" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 12C4-2 0 5 4 12c-5 8 5 11 8 0Zm0 0C20-2 24 5 20 12c5 8-5 11-8 0Zm0-3v9"></path></svg>Butterfly</a><a href="https://github.com/SparkChase" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m8 6-6 6 6 6m8-12 6 6-6 6m-2-15-4 18"></path></svg>GitHub</a></nav></div><div id="workboard"><span data-runtime="data-runtime"></span></div></div></footer></div><div id="rightside"><div id="rightside-config-hide"><button id="readmode" type="button" title="阅读模式"><i class="fas fa-book-open"></i></button><button class="rikka-mode-toggle" type="button" onclick="switchNightMode()" title="解除封印 · 切换夜间模式" aria-label="解除封印 · 切换夜间模式" aria-pressed="false"><span class="rikka-eye" aria-hidden="true"><span class="rikka-eye-pupil"></span></span></button><button id="hide-aside-btn" type="button" title="单栏和双栏切换"><i class="fas fa-arrows-alt-h"></i></button><button class="share" type="button" title="右键模式" onclick="changeMouseMode()"><i class="fas fa-mouse"></i></button></div><div id="rightside-config-show"><button id="rightside_config" type="button" title="设置"><i class="fas fa-cog right_side"></i></button><button class="close" id="mobile-toc-button" type="button" title="目录"><i class="fas fa-list-ul"></i></button><button class="share" type="button" title="分享链接" onclick="share()"><i class="fas fa-share-nodes"></i></button><a id="to_comment" href="#post-comment" title="直达评论"><i class="fas fa-comments"></i></a><button id="go-up" type="button" title="回到顶部" aria-label="回到顶部"><svg class="go-up-icon" width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 19V5m-6 6 6-6 6 6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path></svg><span id="percent" aria-hidden="true"><span class="scroll-percent-value">0</span><span>%</span></span></button><button id="go-down" type="button" title="直达底部" onclick="btf.scrollToDest(document.body.scrollHeight, 500)"><i class="fas fa-arrow-down"></i></button></div></div><div id="local-search"><div class="search-dialog"><nav class="search-nav"><span class="search-dialog-title">搜索</span><span id="loading-status"></span><button class="search-close-button"><i class="fas fa-times"></i></button></nav><div class="is-center" id="loading-database"><i class="fas fa-spinner fa-pulse"></i><span>  数据库加载中</span></div><div class="search-wrap"><div id="local-search-input"><div class="local-search-box"><input class="local-search-box--input" placeholder="搜索文章" type="text"/></div></div><hr/><div id="local-search-results"></div></div></div><div id="search-mask"></div></div><div class="js-pjax" id="rightMenu"><div class="rightMenu-group rightMenu-small"><a class="rightMenu-item" href="javascript:window.history.back();"><i class="fa fa-arrow-left"></i></a><a class="rightMenu-item" href="javascript:window.history.forward();"><i class="fa fa-arrow-right"></i></a><a class="rightMenu-item" href="javascript:window.location.reload();"><i class="fa fa-refresh"></i></a><a class="rightMenu-item" href="javascript:rmf.scrollToTop();"><i class="fa fa-arrow-up"></i></a></div><div class="rightMenu-group rightMenu-line hide" id="menu-text"><a class="rightMenu-item" href="javascript:rmf.copySelect();"><i class="fa fa-copy"></i><span>复制</span></a><a class="rightMenu-item" href="javascript:window.open(&quot;https://www.baidu.com/s?wd=&quot;+window.getSelection().toString());window.location.reload();"><i class="fa fa-search"></i><span>百度搜索</span></a></div><div class="rightMenu-group rightMenu-line hide" id="menu-too"><a class="rightMenu-item" href="javascript:window.open(window.getSelection().toString());window.location.reload();"><i class="fa fa-link"></i><span>转到链接</span></a></div><div class="rightMenu-group rightMenu-line hide" id="menu-paste"><a class="rightMenu-item" href="javascript:rmf.paste()"><i class="fa fa-copy"></i><span>粘贴</span></a></div><div class="rightMenu-group rightMenu-line hide" id="menu-post"><a class="rightMenu-item" href="#post-comment"><i class="fas fa-comment"></i><span>空降评论</span></a><a class="rightMenu-item" href="javascript:rmf.copyWordsLink()"><i class="fa fa-link"></i><span>复制本文地址</span></a></div><div class="rightMenu-group rightMenu-line hide" id="menu-to"><a class="rightMenu-item" href="javascript:rmf.openWithNewTab()"><i class="fa fa-window-restore"></i><span>新窗口打开</span></a><a class="rightMenu-item" id="menu-too" href="javascript:rmf.open()"><i class="fa fa-link"></i><span>转到链接</span></a><a class="rightMenu-item" href="javascript:rmf.copyLink()"><i class="fa fa-copy"></i><span>复制链接</span></a></div><div class="rightMenu-group rightMenu-line hide" id="menu-img"><a class="rightMenu-item" href="javascript:rmf.saveAs()"><i class="fa fa-download"></i><span>保存图片</span></a><a class="rightMenu-item" href="javascript:rmf.openWithNewTab()"><i class="fa fa-window-restore"></i><span>在新窗口打开</span></a><a class="rightMenu-item" href="javascript:rmf.copyLink()"><i class="fa fa-copy"></i><span>复制图片链接</span></a></div><div class="rightMenu-group rightMenu-line"><a class="rightMenu-item" href="javascript:randomPost()"><i class="fa fa-paper-plane"></i><span>随便逛逛</span></a><a class="rightMenu-item" href="javascript:switchNightMode();"><i class="fa fa-moon"></i><span>昼夜切换</span></a><a class="rightMenu-item" href="/personal/about/"><i class="fa fa-info-circle"></i><span>关于博客</span></a><a class="rightMenu-item" href="javascript:toggleWinbox();"><i class="fas fa-cog"></i><span>美化设置</span></a><a class="rightMenu-item" href="javascript:rmf.fullScreen();"><i class="fas fa-expand"></i><span>切换全屏</span></a><a class="rightMenu-item" href="javascript:window.print();"><i class="fa-solid fa-print"></i><span>打印页面</span></a></div></div><div><script defer src="/js/utils.js"></script><script defer src="/js/main.js"></script><script defer src="/vendor/fancybox-4.0.31.umd.d1a7f655b0b8.js"></script><script defer src="/vendor/instantpage-5.1.0.0dd4a234f47b.js" type="module"></script><script defer src="/vendor/snackbar-0.1.16.min.34eaac416486.js"></script><script defer src="/js/search/local-search.js"></script><div class="js-pjax"><script>(() => {
+  const $mermaidWrap = document.querySelectorAll('#article-container .mermaid-wrap')
+  if ($mermaidWrap.length) {
+    window.runMermaid = () => {
+      window.loadMermaid = true
+      const theme = document.documentElement.getAttribute('data-theme') === 'dark' ? 'dark' : 'default'
+
+      Array.from($mermaidWrap).forEach((item, index) => {
+        const mermaidSrc = item.firstElementChild
+        const mermaidThemeConfig = '%%{init:{ \'theme\':\'' + theme + '\'}}%%\n'
+        const mermaidID = 'mermaid-' + index
+        const mermaidDefinition = mermaidThemeConfig + mermaidSrc.textContent
+        mermaid.mermaidAPI.render(mermaidID, mermaidDefinition, (svgCode) => {
+          mermaidSrc.insertAdjacentHTML('afterend', svgCode)
+        })
+      })
+    }
+
+    const loadMermaid = () => {
+      window.loadMermaid ? runMermaid() : getScript('https://cdnjs.cloudflare.com/ajax/libs/mermaid/9.1.2/mermaid.min.js').then(runMermaid)
+    }
+
+    window.pjax ? loadMermaid() : document.addEventListener('DOMContentLoaded', loadMermaid)
+  }
+})()</script><script>(()=>{
+  const init = () => {
+    twikoo.init(Object.assign({
+      el: '#twikoo-wrap',
+      envId: 'https://www.312782.xyz/',
+      region: '',
+      onCommentLoaded: function () {
+        btf.loadLightbox(document.querySelectorAll('#twikoo .tk-content img:not(.tk-owo-emotion)'))
+      }
+    }, null))
+  }
+
+  const getCount = () => {
+    const countELement = document.getElementById('twikoo-count')
+    if(!countELement) return
+    twikoo.getCommentsCount({
+      envId: 'https://www.312782.xyz/',
+      region: '',
+      urls: [window.location.pathname],
+      includeReply: false
+    }).then(function (res) {
+      countELement.innerText = res[0].count
+    }).catch(function (err) {
+      console.error(err);
+    });
+  }
+
+  const runFn = () => {
+    init()
+    
+  }
+
+  const loadTwikoo = () => {
+    if (typeof twikoo === 'object') {
+      setTimeout(runFn,0)
+      return
+    } 
+    getScript('/vendor/twikoo/twikoo.all.min.c1d139b7de1d.js').then(runFn)
+  }
+
+  const start = () => {
+    if ('Twikoo' === 'Twikoo' || !true) {
+      if (true) btf.loadComment(document.getElementById('twikoo-wrap'), loadTwikoo)
+      else loadTwikoo()
+    } else {
+      window.loadOtherComment = () => {
+        loadTwikoo()
+      }
+    }
+  }
+
+  // The theme utilities use defer; wait for them on a full page load.
+  // PJAX navigation runs after DOMContentLoaded, so initialize immediately there.
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', start, { once: true })
+  } else {
+    start()
+  }
+})()</script></div><script defer src="/vendor/jquery-3.6.3.min.a6f3f0faea4b.js"></script><script defer type="text/javascript" src="/vendor/sweetalert2-8.19.0.all.min.1fb5bdf552db.js"></script><script defer src="/vendor/winbox-0.2.82.bundle.min.8cd0a133fc51.js"></script><script defer src="/vendor/font_3586335_hsivh70x0fm.36469fab94fd.js"></script><script defer src="/vendor/font_3636804_gr02jmjr3y9.5ea4a3c79ad0.js"></script><script defer src="/vendor/font_3612150_kfv55xn3u2g.30071bdec95b.js"></script><canvas id="universe"></canvas><canvas id="snow"></canvas><script defer src="/js/fomal.js"></script><script defer src="/js/rikka-theme.js"></script><script defer src="/js/rikka-pet.js"></script><script defer src="/js/rikka-gallery.js"></script><script defer src="/js/rikka-portrait.js"></script><script defer src="https://registry.npmmirror.com/marked/12.0.2/files/lib/marked.umd.js"></script><script defer src="https://registry.npmmirror.com/dompurify/3.1.6/files/dist/purify.min.js"></script><script defer src="https://registry.npmmirror.com/page-agent/1.12.4/files/dist/iife/page-agent.demo.js?lang=zh-CN&showPanel=false" crossorigin="anonymous"></script><script defer src="/js/rikka-page-agent.js"></script><link rel="stylesheet" href="/vendor/aplayer-1.10.1.min.baa4101a70dc.css" media="print" onload="this.media='all'"><script defer src="/vendor/aplayer-1.10.1.min.e98ec22436a5.js"></script><script src="/vendor/pjax-0.2.8.af04114466bf.js"></script><script>let pjaxSelectors = [":root > head > title:first-of-type, :root > body > title:first-of-type","#config-diff","#body-wrap","#rightside-config-hide","#rightside-config-show","#web_bg",".js-pjax"]
+
+var pjax = new Pjax({
+  elements: 'a:not([target="_blank"])',
+  selectors: pjaxSelectors,
+  cacheBust: false,
+  analytics: false,
+  scrollRestoration: false
+})
+
+document.addEventListener('pjax:send', function () {
+
+  // removeEventListener scroll 
+  window.tocScrollFn && window.removeEventListener('scroll', window.tocScrollFn)
+  window.scrollCollect && window.removeEventListener('scroll', scrollCollect)
+
+  typeof preloader === 'object' && preloader.initLoading()
+  document.getElementById('rightside').style.cssText = "opacity: ''; transform: ''"
+  
+  if (window.aplayers) {
+    for (let i = 0; i < window.aplayers.length; i++) {
+      if (!window.aplayers[i].options.fixed) {
+        window.aplayers[i].destroy()
+      }
+    }
+  }
+
+  typeof typed === 'object' && typed.destroy()
+
+  //reset readmode
+  const $bodyClassList = document.body.classList
+  $bodyClassList.contains('read-mode') && $bodyClassList.remove('read-mode')
+
+  typeof disqusjs === 'object' && disqusjs.destroy()
+})
+
+document.addEventListener('pjax:complete', function () {
+  window.refreshFn()
+
+  document.querySelectorAll('script[data-pjax]').forEach(item => {
+    const newScript = document.createElement('script')
+    const content = item.text || item.textContent || item.innerHTML || ""
+    Array.from(item.attributes).forEach(attr => newScript.setAttribute(attr.name, attr.value))
+    newScript.appendChild(document.createTextNode(content))
+    item.parentNode.replaceChild(newScript, item)
+  })
+
+  GLOBAL_CONFIG.islazyload && window.lazyLoadInstance.update()
+
+  typeof chatBtnFn === 'function' && chatBtnFn()
+  typeof panguInit === 'function' && panguInit()
+
+  // google analytics
+  typeof gtag === 'function' && gtag('config', '', {'page_path': window.location.pathname});
+
+  // baidu analytics
+  typeof _hmt === 'object' && _hmt.push(['_trackPageview',window.location.pathname]);
+
+  typeof loadMeting === 'function' && document.getElementsByClassName('aplayer').length && loadMeting()
+
+  // prismjs
+  typeof Prism === 'object' && Prism.highlightAll()
+
+  typeof preloader === 'object' && preloader.endLoading()
+})
+
+document.addEventListener('pjax:error', (e) => {
+  if (e.request.status === 404) {
+    pjax.loadUrl('/404.html')
+  }
+})</script><script async data-pjax src="//busuanzi.ibruce.info/busuanzi/2.3/busuanzi.pure.mini.js"></script></div><!-- hexo injector body_end start --> <script data-pjax>if(document.getElementById('recent-posts') && (location.pathname ==='/'|| '/' ==='all')){
+    var parent = document.getElementById('recent-posts');
+    var child = '<div class="recent-post-item" style="width:100%;height: auto"><div id="catalog_magnet"><div class="magnet_item"><a class="magnet_link" href="/categories/算法/"><div class="magnet_link_context" style=""><span style="font-weight:500;flex:1">🍡 算法学习笔记 (1)</span><span style="padding:0px 4px;border-radius: 8px;"><i class="fas fa-arrow-circle-right"></i></span></div></a></div><div class="magnet_item" style="visibility: hidden"></div><div class="magnet_item" style="visibility: hidden"></div><a class="magnet_link_more"  href="/categories/" style="flex:1;text-align: center;margin-bottom: 10px;">查看更多...</a></div></div>';
+    console.log('已挂载magnet')
+    parent.insertAdjacentHTML("afterbegin",child)}
+     </script><style>#catalog_magnet{flex-wrap: wrap;display: flex;width:100%;justify-content:space-between;padding: 10px 10px 0 10px;align-content: flex-start;}.magnet_item{flex-basis: calc(33.333333333333336% - 5px);background: #e9e9e9;margin-bottom: 10px;border-radius: 8px;transition: all 0.2s ease-in-out;}.magnet_item:hover{background: var(--text-bg-hover)}.magnet_link_more{color:#555}.magnet_link{color:black}.magnet_link:hover{color:white}@media screen and (max-width: 600px) {.magnet_item {flex-basis: 100%;}}.magnet_link_context{display:flex;padding: 10px;font-size:16px;transition: all 0.2s ease-in-out;}.magnet_link_context:hover{padding: 10px 20px;}</style>
+    <style></style><!-- hexo injector body_end end --></body></html>
